@@ -1,0 +1,22 @@
+CodexDeck
+CC BY-NC-SA 4.0 • 署名－非商业性使用－相同方式共享 4.0 国际
+
+CodexDeck 基于 jlcodes99（jlcodes）和贡献者开发的 Cockpit Tools v1.6.6 改编。
+原项目 https://github.com/jlcodes99/cockpit-tools/tree/v1.6.6
+本版仅保留 Codex 相关功能，重新设计了界面，调整了账号切换和 Windows 桌面程序启动流程。
+本版联系邮箱 javake@yeah.net
+
+本改编版沿用原项目的 CC BY-NC-SA 4.0 许可。分享时请保留署名和许可链接，
+注明所做修改，仅限非商业用途，分发改编作品时请沿用相同许可。
+第三方依赖与资源分别适用各自的许可。本项目不代表原作者或 OpenAI。
+
+许可摘要 https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans
+许可全文 https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+CodexDeck is a noncommercial adaptation of Cockpit Tools v1.6.6 by
+jlcodes99 (jlcodes) and contributors. It retains only the Codex features,
+redesigns the interface and changes account switching and Windows app launch.
+It is distributed under Creative Commons Attribution-NonCommercial-ShareAlike
+4.0 International. Keep the attribution and license link, indicate changes
+and share adaptations under the same license. Third-party components remain
+under their own licenses.

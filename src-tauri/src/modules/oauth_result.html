@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="{{lang}}" data-theme="{{theme}}" data-result="{{result}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>{{title}} · CodexDeck</title>
+  <link rel="icon" href="data:,">
+  <script>
+    if (document.documentElement.dataset.theme === 'system') {
+      document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box }
+    :root {
+      color-scheme: dark;
+      --bg: #050810; --card: #0d1626; --border: #223550; --text: #e8f1fb;
+      --muted: #a2b1c7; --status: #4fd4a5; --shadow: #0005;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f4f7fb; --card: #fff; --border: #d6e2f0; --text: #142033;
+      --muted: #5b6b82; --status: #08845d; --shadow: #1d42741a;
+    }
+    :root[data-result="error"] { --status: #f87171 }
+    :root[data-result="error"][data-theme="light"] { --status: #be3535 }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      color: var(--text); font: 14px/1.65 "Segoe UI", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(ellipse at 70% 12%, #1bc9ec17, transparent 54%),
+        radial-gradient(ellipse at 15% 90%, #7b3bec16, transparent 65%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M.5 0V44M0 .5H44' stroke='%236497d3' stroke-opacity='.10' stroke-dasharray='3 5'/%3E%3C/svg%3E"),
+        var(--bg);
+    }
+    main {
+      position: relative; text-align: center; width: min(100%, 448px);
+      padding: 34px 28px 38px; border: 1px solid var(--border); border-radius: 18px;
+      background: linear-gradient(155deg, #38bdf80d, transparent 55%), var(--card);
+      box-shadow: 0 24px 70px var(--shadow);
+    }
+    main::before {
+      content: ""; position: absolute; inset: -1px 6% auto; height: 2px;
+      background: linear-gradient(90deg, transparent, #25d8ee, #9282ff, transparent);
+    }
+    header { display: flex; align-items: center; justify-content: center; gap: 9px; font: 650 18px "Segoe UI", sans-serif }
+    header svg { width: 36px; height: 36px }
+    .mark {
+      display: block; margin: 32px auto 20px; padding: 14px; width: 62px; height: 62px;
+      color: var(--status); border: 1px solid color-mix(in srgb, currentColor 36%, transparent);
+      border-radius: 50%; background: color-mix(in srgb, currentColor 10%, transparent);
+      box-shadow: 0 0 0 7px color-mix(in srgb, currentColor 4%, transparent);
+    }
+    h1 { font-size: 25px; line-height: 1.4; margin: 0 }
+    p { margin: 10px auto 24px; color: var(--muted); max-width: 320px; text-wrap: balance }
+    button {
+      border: 0; border-radius: 9px; padding: 11px 24px; min-width: 158px;
+      font: inherit; font-weight: 650; color: #041522; cursor: pointer;
+      background: linear-gradient(135deg,#22d3ee,#38bdf8); box-shadow: 0 4px 18px #22d3ee25;
+    }
+    button:hover { filter: brightness(1.09) }
+    #manual { margin-bottom: 0; font-size: 13px }
+    @media (max-height: 490px) {
+      body { padding: 12px } main { padding: 18px } .mark { margin: 14px auto; width: 44px; height: 44px; padding: 9px }
+      h1 { font-size: 21px } p { margin: 6px auto 12px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>{{logo}} CodexDeck</header>
+    <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{icon}}"/></svg>
+    <h1>{{title}}</h1>
+    <p>{{message}}</p>
+    <button type="button">{{close}}</button>
+    <p id="manual" hidden role="status">{{manual}}</p>
+  </main>
+  <script>
+    if (location.protocol === 'http:') history.replaceState(null, '', location.pathname);
+    document.querySelector('button').onclick = () => {
+      window.close();
+      document.getElementById('manual').hidden = false;
+    };
+  </script>
+</body>
+</html>

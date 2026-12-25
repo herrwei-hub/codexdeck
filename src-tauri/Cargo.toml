@@ -1,0 +1,42 @@
+[package]
+name = "codexdeck"
+version = "0.1.3"
+description = "Codex account switcher"
+authors = ["CodexDeck"]
+license = "CC-BY-NC-SA-4.0"
+edition = "2021"
+
+[lib]
+name = "codexdeck_lib"
+crate-type = ["staticlib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+cockpit-core = { path = "../crates/cockpit-core" }
+tauri = { workspace = true }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-clipboard-manager = "2"
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+reqwest = { workspace = true }
+url = { workspace = true }
+uuid = { workspace = true }
+base64 = { workspace = true }
+sha2 = { workspace = true }
+rand = { workspace = true }
+chrono = { workspace = true }
+dirs = { workspace = true }
+fs2 = { workspace = true }
+aes-gcm = { workspace = true }
+toml_edit = { workspace = true }
+sysinfo = { workspace = true }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3.6", features = ["windows-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3.6", features = ["async-secret-service", "async-io", "crypto-rust"] }

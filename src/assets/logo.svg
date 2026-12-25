@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024" role="img" aria-label="CodexDeck — Account deck">
+  <defs>
+    <linearGradient id="bottom" x1=".15" y1=".22" x2=".8" y2=".83">
+      <stop stop-color="#3367fb"/>
+      <stop offset=".58" stop-color="#5353fb"/>
+      <stop offset="1" stop-color="#994cff"/>
+    </linearGradient>
+    <linearGradient id="middle" x1=".1" y1=".53" x2=".97" y2=".71">
+      <stop stop-color="#08c9fc"/>
+      <stop offset=".54" stop-color="#1189ff"/>
+      <stop offset="1" stop-color="#3663ff"/>
+    </linearGradient>
+    <linearGradient id="top" x1=".2" y1="0" x2=".76" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".43" stop-color="#e8fbff"/>
+      <stop offset="1" stop-color="#89dcff"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#23cff7"/>
+      <stop offset=".45" stop-color="#56d4ff"/>
+      <stop offset=".53" stop-color="#b6f6ff"/>
+      <stop offset="1" stop-color="#51abff"/>
+    </linearGradient>
+    <linearGradient id="ink" x2=".72" y2="1">
+      <stop stop-color="#0447bb"/>
+      <stop offset="1" stop-color="#128ef6"/>
+    </linearGradient>
+    <filter id="shade" x="-50%" y="-60%" width="200%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <path id="layer" d="M224 20 Q256 3 288 20 L485 125 Q519 144 485 163 L288 268 Q256 285 224 268 L27 163 Q-7 144 27 125Z"/>
+    <clipPath id="inside"><use href="#layer"/></clipPath>
+    <g id="shadow" clip-path="url(#inside)">
+      <use href="#layer" fill="#041263" opacity=".74" transform="translate(0 -60)" filter="url(#shade)"/>
+    </g>
+  </defs>
+  <g transform="translate(0 208)">
+    <use href="#layer" y="16" fill="#4624b6"/>
+    <use href="#layer" fill="url(#bottom)" stroke="#927dff" stroke-width="2"/>
+    <use href="#shadow"/>
+  </g>
+  <g transform="translate(0 104)">
+    <use href="#layer" y="15" fill="#1240c8"/>
+    <use href="#layer" fill="url(#middle)" stroke="#78eaff" stroke-width="2"/>
+    <use href="#shadow"/>
+  </g>
+  <use href="#layer" y="16" fill="url(#edge)"/>
+  <use href="#layer" fill="url(#top)" stroke="#f1ffff" stroke-width="3"/>
+  <g transform="matrix(1 .535 -.92 .492 261 142)" fill="url(#ink)">
+    <circle cx="-65" cy="-30" r="30"/>
+    <path d="M-116 44 C-116 2 -14 2 -14 44 Q-14 58 -28 58 H-102 Q-116 58 -116 44Z"/>
+    <path d="M6 -24 Q6 -41 23 -41 H96 Q113 -41 113 -24 Q113 -7 96 -7 H23 Q6 -7 6 -24Z"/>
+    <rect x="6" y="12" width="78" height="34" rx="17"/>
+  </g>
+</svg>
