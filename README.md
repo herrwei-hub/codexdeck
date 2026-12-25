@@ -4,7 +4,7 @@
 
 <h1 align="center">CodexDeck</h1>
 
-<p align="center">在一个窗口里查看 Codex 剩余额度，切换账号并启动客户端。</p>
+<p align="center">轻量、专注的 Codex 账号切换工具</p>
 
 <p align="center">
   <a href="https://github.com/herrwei-hub/codexdeck/releases">Windows 下载</a> ·
