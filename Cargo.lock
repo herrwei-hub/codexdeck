@@ -595,29 +595,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "cockpit-core"
-version = "0.1.0"
-dependencies = [
- "aes-gcm",
- "base64 0.22.1",
- "chrono",
- "dirs 5.0.1",
- "fs2",
- "rand 0.8.8",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "uuid",
-]
-
-[[package]]
 name = "codexdeck"
-version = "0.1.3"
+version = "0.1.5"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
  "chrono",
- "cockpit-core",
+ "codexdeck-base",
  "dirs 5.0.1",
  "fs2",
  "keyring",
@@ -632,9 +616,26 @@ dependencies = [
  "tauri-plugin-clipboard-manager",
  "tauri-plugin-dialog",
  "tauri-plugin-opener",
+ "tauri-plugin-single-instance",
  "tokio",
  "toml_edit 0.20.7",
  "url",
+ "uuid",
+]
+
+[[package]]
+name = "codexdeck-base"
+version = "0.1.0"
+dependencies = [
+ "aes-gcm",
+ "base64 0.22.1",
+ "chrono",
+ "dirs 5.0.1",
+ "fs2",
+ "rand 0.8.8",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
  "uuid",
 ]
 
@@ -4520,6 +4521,22 @@ dependencies = [
  "thiserror 2.0.21",
  "url",
  "windows 0.62.2",
+ "zbus 5.19.0",
+]
+
+[[package]]
+name = "tauri-plugin-single-instance"
+version = "2.5.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "726b6da0dd5bd1344f84f4108a622c07d01923baacb5c803a605189672c5352f"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tauri",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "windows-sys 0.61.2",
  "zbus 5.19.0",
 ]
 

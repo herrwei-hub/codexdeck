@@ -1,3 +1,4 @@
+import { Subscription } from "./Subscription";
 import { useSkydive } from "./useSkydive";
 import { Power, RefreshCw } from "lucide-react";
 import type { CodexAccount } from "../types/codex";
@@ -35,6 +36,7 @@ export function CurrentAccountCard({ account, hasAccounts, busy, refreshing, onR
                 ? ` · ${t("account.lastSwitched")} ${relativeTime(account.last_switched_at, t)}`
                 : account.last_used > 0 && ` · ${t("account.lastUsed")} ${relativeTime(account.last_used, t)}`}
             </div>
+            <Subscription account={account} t={t} />
           </>
         ) : (
           <>

@@ -2,7 +2,7 @@
 
 use crate::models::AppConfig;
 use crate::modules::{paths, store};
-use cockpit_core::modules::atomic_write;
+use codexdeck_base::modules::atomic_write;
 use std::fs;
 
 pub fn load() -> AppConfig {

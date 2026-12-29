@@ -1,5 +1,5 @@
 use crate::modules::{config, paths};
-use cockpit_core::modules::atomic_write;
+use codexdeck_base::modules::atomic_write;
 use std::sync::Mutex;
 use tauri::{LogicalSize, Manager, PhysicalSize, WebviewWindow, Window};
 

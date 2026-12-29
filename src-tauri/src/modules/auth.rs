@@ -3,7 +3,7 @@
 
 use crate::models::CodexAccount;
 use crate::modules::{oauth, paths};
-use cockpit_core::modules::atomic_write;
+use codexdeck_base::modules::atomic_write;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::fs;

@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
-  AppWindow, ChevronDown, FolderOpen, Languages, Monitor, Moon, Palette,
+  ArrowDownAZ, AppWindow, ChevronDown, FolderOpen, Languages, Monitor, Moon, Palette,
   Scaling, ShieldCheck, Sun, Terminal, type LucideIcon,
 } from "lucide-react";
 import { codexApi } from "../services/codex";
@@ -81,6 +81,21 @@ export function SettingsPage({ t }: Props) {
             onChange={(e) => void saveConfig({ launchOnSwitch: e.target.checked })}
             style={{ width: 17, height: 17, accentColor: "var(--accent)" }}
           />
+        </div>
+        <div className="setting-row">
+          <div>
+            <div className="setting-name">{t("settings.sort")}</div>
+          </div>
+          <SettingSelect
+            icon={ArrowDownAZ}
+            aria-label={t("settings.sort")}
+            value={config.accountSort}
+            onChange={(e) => void saveConfig({ accountSort: e.target.value as typeof config.accountSort })}
+          >
+            {(["email", "added", "alias"] as const).map((key) => (
+              <option key={key} value={key}>{t(`settings.sort.${key}`)}</option>
+            ))}
+          </SettingSelect>
         </div>
         <div className="setting-row">
           <div>

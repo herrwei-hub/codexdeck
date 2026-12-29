@@ -1,6 +1,6 @@
 //! Storage paths. Uses CodexDeck's canonical data directory by default.
 
-use cockpit_core::modules::data_paths;
+use codexdeck_base::modules::data_paths;
 use std::fs;
 use std::path::{Path, PathBuf};
 

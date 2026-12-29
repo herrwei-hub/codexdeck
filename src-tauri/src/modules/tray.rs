@@ -9,6 +9,9 @@ use tauri::{
 pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.show();
+        if window.is_minimized().unwrap_or(false) {
+            let _ = window.unminimize();
+        }
         let _ = window.set_focus();
     }
 }
@@ -54,7 +57,7 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
             {
                 let app = tray.app_handle();
                 if let Some(window) = app.get_webview_window("main") {
-                    if window.is_visible().unwrap_or(false) {
+                    if window.is_visible().unwrap_or(false) && !window.is_minimized().unwrap_or(false) {
                         let _ = window.hide();
                     } else {
                         show_main_window(app);

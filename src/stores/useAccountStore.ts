@@ -36,6 +36,7 @@ interface AccountState {
 }
 
 const DEFAULT_CONFIG: AppConfig = {
+  accountSort: "added",
   launchOnSwitch: true,
   showSkydive: true,
   launchMode: "desktop",
@@ -125,7 +126,9 @@ export const useAccountStore = create<AccountState>((set, get) => ({
   addAccount: async (account) => {
     if (account.auth_mode !== "apikey") scheduleQuotaRefresh(account.id);
     set((state) => ({
-      accounts: [account, ...state.accounts.filter((item) => item.id !== account.id)],
+      accounts: state.accounts.some((item) => item.id === account.id)
+        ? state.accounts.map((item) => item.id === account.id ? account : item)
+        : [...state.accounts, account],
     }));
     await get().load();
     get().notify(get().config.language === "zh-CN" ? "账号已导入" : "Account imported", "success");

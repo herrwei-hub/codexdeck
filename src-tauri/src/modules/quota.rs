@@ -166,21 +166,100 @@ fn quota_error(status: reqwest::StatusCode, body: &Value) -> CodexQuotaErrorInfo
     }
 }
 
-async fn fetch_plan(account: &CodexAccount, http: &reqwest::Client) -> Option<String> {
-    let response = http
-        .get(ACCOUNTS_CHECK_URL)
-        .headers(headers(account).ok()?)
-        .send()
-        .await
-        .ok()?;
-    if !response.status().is_success() {
-        return None;
+#[derive(Default)]
+struct Subscription {
+    plan: Option<String>,
+    until: Option<chrono::DateTime<chrono::Utc>>,
+}
+
+fn expiry(value: &Value) -> Option<chrono::DateTime<chrono::Utc>> {
+    let raw = value.as_str().map(str::trim);
+    if let Some(n) = value.as_i64().or_else(|| raw?.parse::<i64>().ok()) {
+        if n <= 0 {
+            return None;
+        }
+        return chrono::DateTime::from_timestamp_millis(if n < 1_000_000_000_000 { n * 1000 } else { n });
     }
-    let body: Value = response.json().await.ok()?;
-    body.pointer("/account/plan_type")
-        .or_else(|| body.get("plan_type"))
-        .and_then(|v| v.as_str())
-        .map(str::to_string)
+    let text = raw?;
+    chrono::DateTime::parse_from_rfc3339(text).ok().map(|d| d.to_utc())
+        .or_else(|| chrono::NaiveDate::parse_from_str(text, "%Y-%m-%d").ok()?.and_hms_opt(0, 0, 0).map(|d| d.and_utc()))
+}
+
+fn workspace_id(record: &Value) -> Option<&str> {
+    let account = record.get("account").unwrap_or(record);
+    ["account_id", "id", "chatgpt_account_id", "workspace_id"].iter()
+        .find_map(|key| account.get(*key)?.as_str().filter(|v| !v.is_empty()))
+}
+
+fn subscription(record: &Value) -> Subscription {
+    let account = record.get("account").unwrap_or(record);
+    let entitlement = &record["entitlement"];
+    let until = expiry(&entitlement["expires_at"])
+        .or_else(|| expiry(&account["active_until"]))
+        .or_else(|| expiry(&account["expires_at"]));
+    let plan = ["plan_type", "planType", "subscription_plan"].iter()
+        .find_map(|key| account.get(*key)?.as_str());
+    let paid = entitlement["subscription_plan"].as_str();
+    let plan = if plan.is_some_and(|p| p.eq_ignore_ascii_case("free"))
+        && !until.is_some_and(|end| end > chrono::Utc::now()) {
+        plan
+    } else {
+        paid.or(plan)
+    };
+    Subscription { plan: plan.map(str::to_owned), until }
+}
+
+fn account_subscription(body: &Value, id: Option<&str>) -> Option<Subscription> {
+    // Never borrow the default workspace's subscription for a different account.
+    let record = match body.get("accounts").unwrap_or(body) {
+        Value::Array(items) => items.iter().find(|item| id.is_some() && workspace_id(item) == id)?,
+        Value::Object(items) if body.get("accounts").is_some() => {
+            let expected = id?;
+            items.iter().find(|(key, item)| {
+                workspace_id(item).unwrap_or(key.as_str()) == expected
+            })?.1
+        }
+        _ if id.is_some() && workspace_id(body).is_some() && workspace_id(body) != id => return None,
+        _ => body,
+    };
+    Some(subscription(record))
+}
+
+async fn fetch_subscription(account: &CodexAccount, http: &reqwest::Client) -> Option<Subscription> {
+    let auth = headers(account).ok()?;
+    let id = auth.get("chatgpt-account-id").and_then(|v| v.to_str().ok());
+    let check = async {
+        let data = http.get(ACCOUNTS_CHECK_URL)
+            .headers(auth.clone())
+            .send().await.ok()?.error_for_status().ok()?.json::<Value>().await.ok()?;
+        account_subscription(&data, id)
+    }.await;
+    let mut snapshot = check.unwrap_or_default();
+    let free = snapshot.plan.as_deref().is_some_and(|p| p.eq_ignore_ascii_case("free"));
+    if let Some(id) = id.filter(|_| !free) {
+        let details = async {
+            let data = http.get("https://chatgpt.com/backend-api/subscriptions")
+                .query(&[("account_id", id)])
+                .headers(auth.clone())
+                .timeout(Duration::from_secs(8))
+                .send().await.ok()?.error_for_status().ok()?.json::<Value>().await.ok()?;
+            if data["account_id"].as_str().is_some_and(|actual| actual != id) {
+                return None;
+            }
+            Some(subscription(&data))
+        }.await;
+        if let Some(extra) = details {
+            // The subscription can lag behind a renewed entitlement.
+            let now = chrono::Utc::now();
+            if let Some(end) = extra.until {
+                if end > now || !snapshot.until.is_some_and(|date| date > now) {
+                    snapshot.until = Some(end);
+                }
+            }
+            snapshot.plan = snapshot.plan.or(extra.plan);
+        }
+    }
+    Some(snapshot)
 }
 
 pub async fn fetch_quota(account: &mut CodexAccount) -> Result<CodexQuota, String> {
@@ -208,15 +287,22 @@ pub async fn fetch_quota(account: &mut CodexAccount) -> Result<CodexQuota, Strin
         return Err(error.message);
     }
     let mut quota = parse_quota(&body);
-    let (plan, skydive) = tokio::join!(fetch_plan(account, &http), fetch_skydive(account));
+    let (snapshot, skydive) = tokio::join!(fetch_subscription(account, &http), fetch_skydive(account));
     quota.skydive = skydive;
     *account = latest(account)?;
     account.quota = Some(quota.clone());
     account.quota_error = None;
     account.requires_reauth = Some(false);
     account.usage_updated_at = Some(crate::models::now_seconds());
-    if let Some(plan) = plan {
-        account.plan_type = Some(plan);
+    if let Some(snapshot) = snapshot {
+        if let Some(plan) = snapshot.plan {
+            account.plan_type = Some(plan);
+        }
+        if account.plan_type.as_deref().is_some_and(|p| p.eq_ignore_ascii_case("free")) {
+            account.subscription_active_until = None;
+        } else if let Some(end) = snapshot.until {
+            account.subscription_active_until = Some(end.to_rfc3339());
+        }
     }
     store::upsert_account(account)?;
     Ok(quota)
@@ -241,6 +327,22 @@ pub fn empty_quota_placeholder() -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn subscription_matches_workspace_and_normalizes_dates() {
+        let body = json!({"accounts":{
+            "default":{"account":{"id":"other","plan_type":"free"}},
+            "mine":{"entitlement":{"expires_at":"2035-01-01T00:00:00Z","subscription_plan":"plus"}}
+        }});
+        let result = account_subscription(&body, Some("mine")).unwrap();
+        assert_eq!(result.plan.as_deref(), Some("plus"));
+        assert_eq!(result.until, expiry(&json!(2051222400_i64)));
+        assert!(account_subscription(&body, Some("unknown")).is_none());
+        let list = json!({"accounts":[{"account":{"account_id":"mine","expires_at":2051222400000_i64}}]});
+        assert_eq!(account_subscription(&list, Some("mine")).unwrap().until, result.until);
+        assert_eq!(subscription(&json!({"active_until":"2035-01-01"})).until, result.until);
+        assert!(expiry(&json!("invalid")).is_none());
+    }
 
     #[test]
     fn skydive_is_scoped_and_prefers_trial_then_most_used() {

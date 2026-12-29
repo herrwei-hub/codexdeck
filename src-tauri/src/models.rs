@@ -179,6 +179,8 @@ fn default_index_version() -> String {
 #[serde(rename_all = "camelCase")]
 pub struct AppConfig {
     #[serde(default)]
+    pub account_sort: AccountSort,
+    #[serde(default)]
     pub default_window_size: Option<tauri::LogicalSize<u32>>,
     #[serde(default = "default_true")]
     pub show_skydive: bool,
@@ -204,9 +206,19 @@ pub struct AppConfig {
     pub theme: String,
 }
 
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AccountSort {
+    #[default]
+    Added,
+    Email,
+    Alias,
+}
+
 impl Default for AppConfig {
     fn default() -> Self {
         Self {
+            account_sort: AccountSort::Added,
             default_window_size: None,
             launch_on_switch: true,
             show_skydive: true,

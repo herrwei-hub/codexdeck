@@ -54,6 +54,7 @@ export interface CodexAccount {
 }
 
 export interface AppConfig {
+  accountSort: "added" | "email" | "alias";
   defaultWindowSize?: { width: number; height: number } | null;
   showSkydive: boolean;
   launchOnSwitch: boolean;

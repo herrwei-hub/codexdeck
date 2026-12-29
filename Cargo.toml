@@ -1,5 +1,5 @@
 [workspace]
-members = ["src-tauri", "crates/cockpit-core"]
+members = ["src-tauri", "crates/codexdeck-base"]
 resolver = "2"
 
 [workspace.dependencies]

@@ -1,5 +1,5 @@
 [package]
-name = "cockpit-core"
+name = "codexdeck-base"
 version = "0.1.0"
 edition = "2021"
 license = "CC-BY-NC-SA-4.0"

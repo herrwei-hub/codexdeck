@@ -4,8 +4,8 @@
 use crate::models::{CodexAccount, CodexAccountIndex, CodexAccountSummary};
 use crate::modules::paths;
 use aes_gcm::{Aes256Gcm, KeyInit};
-use cockpit_core::modules::account_file_crypto as crypto;
-use cockpit_core::modules::atomic_write;
+use codexdeck_base::modules::account_file_crypto as crypto;
+use codexdeck_base::modules::atomic_write;
 use std::fs;
 use std::path::Path;
 
@@ -101,7 +101,7 @@ fn rebuild_index_from_details(current_id: Option<String>) -> Result<CodexAccount
             });
         }
     }
-    accounts.sort_by(|a, b| b.last_used.cmp(&a.last_used).then(a.email.cmp(&b.email)));
+    accounts.sort_by(|a, b| a.created_at.cmp(&b.created_at).then(a.id.cmp(&b.id)));
     Ok(CodexAccountIndex {
         version: "1".to_string(),
         accounts,
@@ -134,7 +134,7 @@ pub fn list_accounts() -> Result<Vec<CodexAccount>, String> {
             }
         }
         if !accounts.is_empty() {
-            accounts.sort_by(|a, b| b.last_used.cmp(&a.last_used).then(a.email.cmp(&b.email)));
+            accounts.sort_by(|a, b| a.created_at.cmp(&b.created_at).then(a.id.cmp(&b.id)));
             let current = index.current_account_id.clone();
             save_account_index(&CodexAccountIndex {
                 accounts: accounts
@@ -152,7 +152,7 @@ pub fn list_accounts() -> Result<Vec<CodexAccount>, String> {
             })?;
         }
     }
-    accounts.sort_by(|a, b| b.last_used.cmp(&a.last_used).then(a.email.cmp(&b.email)));
+    // The persisted index keeps insertion order, including same-second imports.
     Ok(accounts)
 }
 

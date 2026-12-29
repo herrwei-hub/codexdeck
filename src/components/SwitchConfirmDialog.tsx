@@ -1,6 +1,6 @@
 import { useSkydive } from "./useSkydive";
 import { Play, RefreshCw, UserRound, X } from "lucide-react";
-import { planLabel, quotaColor, resetLabel } from "../format";
+import { planLabel, quotaColor, resetLabel, subscriptionInfo } from "../format";
 import type { CodexAccount } from "../types/codex";
 
 interface Props {
@@ -124,9 +124,7 @@ export function SwitchConfirmDialog({ account, onClose, onConfirm, onReauth, t }
             <div>
               <div className="preview-meta-label">{t("switch.confirm.plan")}</div>
               <div className="preview-meta-value">
-                {account.subscription_active_until
-                  ? new Date(account.subscription_active_until).toLocaleString("zh-CN", { hour12: false })
-                  : "-"}
+                {subscriptionInfo(account, t)?.date ?? "-"}
               </div>
             </div>
           </div>

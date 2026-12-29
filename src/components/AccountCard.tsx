@@ -1,3 +1,4 @@
+import { Subscription } from "./Subscription";
 import { useSkydive } from "./useSkydive";
 import { useId, useRef } from "react";
 import { MoreHorizontal, RefreshCw, Trash2, Pencil, Copy } from "lucide-react";
@@ -76,6 +77,7 @@ export function AccountCard({
             {status === "reauth" && <span className="badge badge-warn">{t("account.reauth")}</span>}
           </div>
           <div className="account-desc truncate" title={description}>{description}</div>
+          <Subscription account={account} t={t} />
           {tags && <div className="account-tags truncate" title={tags}>{tags}</div>}
         </div>
       </div>

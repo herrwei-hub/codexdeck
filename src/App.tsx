@@ -11,7 +11,7 @@ import { Sidebar } from "./components/Sidebar";
 import { StatusStrip } from "./components/StatusStrip";
 import { SwitchConfirmDialog } from "./components/SwitchConfirmDialog";
 import { SwitchProgressOverlay } from "./components/SwitchProgressOverlay";
-import { accountStatus } from "./format";
+import { accountStatus, sortAccounts } from "./format";
 import { translator } from "./i18n";
 import { listenCloseRequest, listenOAuthComplete, listenSwitchProgress, codexApi } from "./services/codex";
 import { startQuotaAutoRefresh, useAccountStore } from "./stores/useAccountStore";
@@ -114,7 +114,7 @@ export default function App() {
 
   const visible = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return accounts.filter((account) => {
+    const matches = accounts.filter((account) => {
       if (query) {
         const haystack = [account.email, account.account_name ?? "", ...account.tags]
           .join(" ")
@@ -125,7 +125,8 @@ export default function App() {
       if (filter === "apikey") return account.auth_mode === "apikey";
       return accountStatus(account) === filter;
     });
-  }, [accounts, search, filter]);
+    return sortAccounts(matches, config.accountSort);
+  }, [accounts, search, filter, config.accountSort]);
 
   const filters: Array<{ key: Filter; label: string; count: number }> = [
     { key: "all", label: t("filter.all"), count: accounts.length },
