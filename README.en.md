@@ -16,8 +16,8 @@
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png">
-  <img src="docs/images/home-light.png" alt="CodexDeck dashboard showing the active account, remaining five-hour and weekly quotas, SkyDive trial time, and account switching controls">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-en-dark.png">
+  <img src="docs/images/home-en-light.png" alt="CodexDeck dashboard showing the active account, subscription days left, remaining five-hour and weekly quotas, SkyDive trial time, and account switching controls">
 </picture>
 
 *The screenshot uses masked sample accounts and simulated quota data.*
