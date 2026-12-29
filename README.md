@@ -4,6 +4,8 @@
 
 <h1 align="center">CodexDeck</h1>
 
+<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
+
 <p align="center">轻量、专注的 Codex 账号切换工具</p>
 
 <p align="center">
@@ -38,14 +40,7 @@
 - **SkyDive** 使用蓝绿色进度条。接口返回试用标记时，按 60 分钟总量估算剩余时间。可在设置中关闭显示。
 - **API Key** 账号可参与切换，不查询 ChatGPT 订阅额度。
 
-| 刷新时机 | 刷新范围 |
-| --- | --- |
-| 启动后 1 秒 | 全部 ChatGPT 账号 |
-| 添加成功后 1 秒 | 新增的 ChatGPT 账号 |
-| 每 100 秒 | 当前 ChatGPT 账号 |
-| 每 15 分钟 | 全部 ChatGPT 账号 |
-
-全量刷新期间会跳过当前账号的独立刷新。也可以随时点击 **刷新配额**，或使用单个账号旁的刷新按钮。
+配额会自动刷新。点击 **刷新配额** 可更新全部 ChatGPT 账号，也可以点击单个账号旁的刷新按钮单独更新。
 
 ## 窗口与外观
 
